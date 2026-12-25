@@ -36,6 +36,7 @@ export function getProviderAvailability() {
   const gemini = Boolean(process.env.GEMINI_API_KEY?.trim());
   const openai = Boolean(process.env.OPENAI_API_KEY?.trim());
   const openrouter = Boolean(process.env.OPENROUTER_API_KEY?.trim());
+  const groq = Boolean(process.env.GROQ_API_KEY?.trim());
   const hasAnyLive =
     forced !== "demo" && (gemini || openai || openrouter);
 
@@ -44,6 +45,7 @@ export function getProviderAvailability() {
     gemini,
     openai,
     openrouter,
+    groq,
     supabase: Boolean(
       process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
@@ -305,10 +307,52 @@ async function callOpenRouter(prompt: string, originalImage?: string): Promise<s
   return url;
 }
 
+export async function enhancePromptWithGroq(rawPrompt: string): Promise<{
+  prompt: string;
+  usedGroq: boolean;
+}> {
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!apiKey) return { prompt: rawPrompt, usedGroq: false };
+
+  const model = process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile";
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.35,
+        max_tokens: 450,
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a senior luxury interior architect and prompt engineer. Refine the user's interior/exterior redesign prompt into one concise, vivid English prompt for image-to-image editing. CRITICAL: Preserve the exact room geometry, walls, windows, doors, camera angle, and proportions. Output ONLY the refined prompt, no quotes or commentary.",
+          },
+          { role: "user", content: rawPrompt },
+        ],
+      }),
+    });
+
+    if (!res.ok) return { prompt: rawPrompt, usedGroq: false };
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const refined = data.choices?.[0]?.message?.content?.trim();
+    return refined ? { prompt: refined, usedGroq: true } : { prompt: rawPrompt, usedGroq: false };
+  } catch {
+    return { prompt: rawPrompt, usedGroq: false };
+  }
+}
+
 export async function generateDesignProposal(
   input: GenerateRequestPayload
 ): Promise<GenerateResult> {
-  const promptUsed = buildArchitecturalPrompt(input);
+  const basePrompt = buildArchitecturalPrompt(input);
+  const { prompt: promptUsed } = await enhancePromptWithGroq(basePrompt);
   const concept = getConceptById(input.conceptId);
   const availability = getProviderAvailability();
   const attempts: ProviderAttempt[] = [];

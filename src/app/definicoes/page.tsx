@@ -13,6 +13,7 @@ interface ProviderStatus {
   gemini: boolean;
   openai: boolean;
   openrouter: boolean;
+  groq?: boolean;
   supabase?: boolean;
   activeMode: "live" | "demo";
   forcedProvider: string;
@@ -49,6 +50,11 @@ export default function DefinicoesPage() {
       label: "3. Backup 2 · OpenRouter",
       envKey: "OPENROUTER_API_KEY",
       active: Boolean(status?.openrouter),
+    },
+    {
+      label: "Refinador de Prompt · Groq (LLaMA 3.3)",
+      envKey: "GROQ_API_KEY",
+      active: Boolean(status?.groq),
     },
     {
       label: "Base de Dados · Supabase",
