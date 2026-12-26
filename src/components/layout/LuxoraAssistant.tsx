@@ -18,8 +18,11 @@ const STARTERS = [
   "Como exportar dossiê em PDF?",
 ];
 
+const IDLE_BEFORE_ROAM_MS = 2 * 60 * 1000; // 2 minutes
+
 export function LuxoraAssistant() {
   const [open, setOpen] = useState(false);
+  const [isRoaming, setIsRoaming] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
@@ -32,6 +35,18 @@ export function LuxoraAssistant() {
   ]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // After 2 minutes idle with chat closed, slowly curl into a circle and roam page edges
+  useEffect(() => {
+    if (open) {
+      setIsRoaming(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setIsRoaming(true);
+    }, IDLE_BEFORE_ROAM_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, messages.length]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -107,16 +122,39 @@ export function LuxoraAssistant() {
 
   return (
     <div className="print:hidden">
-      {/* Floating launcher button */}
+      {/* Floating launcher button — curls into a roaming circle after 2 min idle */}
       {!open && (
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            setIsRoaming(false);
+            setOpen(true);
+          }}
           aria-label="Abrir Assistente LUXORA AI"
-          className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2.5 rounded-full border border-[#C5A46D]/70 bg-[#171717] px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#C5A46D] shadow-2xl transition-all hover:scale-[1.03] hover:bg-[#C5A46D] hover:text-[#171717] cursor-pointer"
+          title={
+            isRoaming
+              ? "Clique para abrir o Assistente LUXORA AI"
+              : "Assistente LUXORA AI"
+          }
+          className={cn(
+            "fixed bottom-5 right-5 z-50 inline-flex items-center justify-center rounded-full border border-[#C5A46D]/75 bg-[#171717] text-xs font-semibold uppercase tracking-[0.12em] text-[#C5A46D] shadow-2xl cursor-pointer hover:bg-[#C5A46D] hover:text-[#171717]",
+            "transition-[width,height,padding,border-radius,box-shadow,background-color] duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+            isRoaming
+              ? "h-11 w-11 p-0 animate-luxora-roam ring-2 ring-[#C5A46D]/30"
+              : "h-11 gap-2.5 px-4"
+          )}
         >
-          <Sparkles className="h-4 w-4" />
-          <span className="hidden sm:inline">Assistente IA</span>
+          <Sparkles
+            className={cn(
+              "shrink-0 transition-transform duration-[1400ms]",
+              isRoaming ? "h-4 w-4" : "h-4 w-4"
+            )}
+          />
+          {!isRoaming && (
+            <span className="hidden whitespace-nowrap sm:inline">
+              Assistente IA
+            </span>
+          )}
         </button>
       )}
 

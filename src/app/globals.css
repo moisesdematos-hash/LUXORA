@@ -51,6 +51,32 @@ body {
   animation: luxoraFadeIn 0.35s ease-out both;
 }
 
+@keyframes luxoraEdgeRoam {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  24% {
+    transform: translate(calc(-100vw + 84px), 0) rotate(-360deg);
+  }
+  49% {
+    transform: translate(calc(-100vw + 84px), calc(-100vh + 84px)) rotate(-720deg);
+  }
+  74% {
+    transform: translate(0, calc(-100vh + 84px)) rotate(-1080deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(-1440deg);
+  }
+}
+
+.animate-luxora-roam {
+  animation: luxoraEdgeRoam 38s linear infinite;
+}
+
+.animate-luxora-roam:hover {
+  animation-play-state: paused;
+}
+
 /* ============================================================================
    LUXORA DARK MODE (global, smooth, zero component churn)
    ============================================================================ */
