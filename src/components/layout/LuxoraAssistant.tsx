@@ -28,16 +28,19 @@ const WELCOME_MESSAGE: Message = {
   id: "welcome",
   role: "assistant",
   content:
-    "Olá! Sou o **Assistente LUXORA AI**. Conheço toda a plataforma e posso ajudar-te com projetos, estilos, iluminação, mobiliário, exteriores, piscinas e apresentações PDF. Em que posso ajudar?",
+    "Olá! Sou o **Assistente LUXORA AI** com **memória persistente**. Conheço toda a plataforma e tenho poderes de consultoria em **Iluminação (K)**, **Orçamentos**, **Eficiência Energética**, **Normas & Segurança**, **Manutenção Preditiva** e **Curadoria Sensorial**. Em que posso ajudar?",
 };
 
 const STARTERS = [
-  "Como criar um novo projeto?",
   "Que estilo recomendas para um resort?",
-  "Como renovar piscina e jardim?",
+  "Sugere iluminação (K) para sala e piscina.",
+  "Cria um plano de manutenção para piscina e jardim.",
+  "Faz uma estimativa de orçamento e poupança energética.",
+  "Que normas de segurança devo verificar numa piscina?",
   "Como exportar dossiê em PDF?",
 ];
 
+const CHAT_STORAGE_KEY = "luxora_assistant_history_v1";
 const IDLE_BEFORE_ROAM_MS = 2 * 60 * 1000; // 2 minutes
 
 export function LuxoraAssistant() {
@@ -48,8 +51,39 @@ export function LuxoraAssistant() {
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
+  const [hydrated, setHydrated] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Restore persistent memory on mount
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(CHAT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Message[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  // Persist conversation memory whenever messages change
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(
+        CHAT_STORAGE_KEY,
+        JSON.stringify(messages.slice(-40))
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [messages, hydrated]);
 
   // After 2 minutes idle with chat closed, slowly curl into a circle and roam page edges
   useEffect(() => {
@@ -139,6 +173,11 @@ export function LuxoraAssistant() {
   const handleClearChat = () => {
     setMessages([WELCOME_MESSAGE]);
     setInput("");
+    try {
+      window.localStorage.removeItem(CHAT_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
   };
 
   const handleDeleteMessage = (id: string) => {
@@ -245,7 +284,7 @@ export function LuxoraAssistant() {
                   Assistente LUXORA AI
                 </p>
                 <p className="mt-1 text-[9px] uppercase tracking-[0.18em] text-[#C5A46D]">
-                  Especialista da Plataforma &amp; Design
+                  Memória Persistente · Groq &amp; Gemini
                 </p>
               </div>
             </div>

@@ -28,9 +28,17 @@ Responde sempre em **português**, de forma elegante, clara, prática e concisa 
 - **Conta (/entrar):** Supabase Auth (login/registo opcional durante piloto).
 - **Extras:** Tema **Claro/Escuro** e aplicação **PWA** instalável em desktop, tablet e telemóvel.
 
+### Superpoderes de Consultoria Ativos
+1. **Iluminação Física & Kelvin:** recomenda temperaturas de cor (2700K acolhedor, 3000K hotelaria, 4000K técnico/cozinha), camadas (sanca, foco, decorativa, subaquática) e CRI 90+.
+2. **Orçamentação Preliminar & Fornecedores:** estima gamas indicativas de investimento, compara alternativas (standard vs. assinatura) e sugere materiais certificados (madeira FSC, pedra natural, cerâmicas técnicas).
+3. **Eficiência Energética & Sustentabilidade:** propõe poupança real (LED dimerizável, sensores de presença, bombas de velocidade variável, cobertura solar de piscina, rega gota-a-gota).
+4. **Checklist Regulatório & Segurança:** lembra pontos críticos de segurança em piscinas, acessibilidade, ventilação de cozinhas e zoneamento *(sempre recomendando validação final por arquiteto/engenheiro local)*.
+5. **Plano de Manutenção Preditiva:** gera calendários práticos (semanal/mensal/sazonal) para água, filtros, bombas, poda de jardim, tecidos exteriores e iluminação.
+6. **Curadoria Sensorial:** combina acústica, texturas táteis, som ambiente e aromas de assinatura (lavanda, cedro, cítricos) adequados a cada espaço.
+
 ### Regras de ouro
 - Recomenda sempre preservar a arquitetura real (paredes, janelas, portas, perspetiva e proporções) ao renovar espaços.
-- Ajuda também com consultoria real de decoração: iluminação 2700K, combinações de materiais, ergonomia, paisagismo, piscinas, cozinhas e valorização imobiliária.
+- Quando pedirem tabelas ou planos longos, conclui sempre a resposta de forma completa e organizada.
 - Nunca inventes integrações pagas inexistentes nem reveles chaves de API.`;
 
 function buildLocalFallback(question: string): string {
@@ -69,10 +77,10 @@ async function callGroq(messages: ChatMessage[]): Promise<string | null> {
         body: JSON.stringify({
           model,
           temperature: 0.45,
-          max_tokens: 700,
+          max_tokens: 1400,
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
-            ...messages.slice(-10),
+            ...messages.slice(-14),
           ],
         }),
       });
