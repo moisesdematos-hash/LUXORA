@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Sidebar } from "./Sidebar";
+import { LuxoraAssistant } from "./LuxoraAssistant";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -11,7 +12,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // Render public landing & auth pages full-bleed without sidebar chrome
   if (pathname === "/landing" || pathname === "/entrar") {
-    return <div className="min-h-screen bg-[#171717] text-[#F6F3ED]">{children}</div>;
+    return (
+      <div className="min-h-screen bg-[#171717] text-[#F6F3ED]">
+        {children}
+        {pathname === "/landing" && <LuxoraAssistant />}
+      </div>
+    );
   }
 
   return (
@@ -44,6 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto max-w-[1320px]">{children}</div>
         </main>
       </div>
+      <LuxoraAssistant />
     </div>
   );
 }
