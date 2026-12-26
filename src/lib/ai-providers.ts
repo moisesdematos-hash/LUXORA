@@ -127,11 +127,14 @@ async function callGemini(prompt: string, originalImage?: string): Promise<strin
   if (!apiKey) throw new Error("GEMINI_API_KEY não configurada");
 
   const primaryModel =
-    process.env.GEMINI_IMAGE_MODEL?.trim() || "gemini-2.5-flash-image";
-  const candidateModels =
-    primaryModel === "gemini-2.5-flash-image-preview"
-      ? [primaryModel, "gemini-2.5-flash-image"]
-      : [primaryModel];
+    process.env.GEMINI_IMAGE_MODEL?.trim() || "gemini-3.1-flash-image";
+  const candidateModels = Array.from(
+    new Set([
+      primaryModel,
+      "gemini-3.1-flash-image",
+      "gemini-2.5-flash-image",
+    ])
+  );
 
   const parts: Array<Record<string, unknown>> = [{ text: prompt }];
   const parsed = await resolveImagePayload(originalImage);
@@ -314,38 +317,46 @@ export async function enhancePromptWithGroq(rawPrompt: string): Promise<{
   const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!apiKey) return { prompt: rawPrompt, usedGroq: false };
 
-  const model = process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile";
-  try {
-    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.35,
-        max_tokens: 450,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are a senior luxury interior architect and prompt engineer. Refine the user's interior/exterior redesign prompt into one concise, vivid English prompt for image-to-image editing. CRITICAL: Preserve the exact room geometry, walls, windows, doors, camera angle, and proportions. Output ONLY the refined prompt, no quotes or commentary.",
-          },
-          { role: "user", content: rawPrompt },
-        ],
-      }),
-    });
+  const preferred = process.env.GROQ_MODEL?.trim();
+  const candidates = [
+    ...(preferred && preferred !== "llama-3.3-70b-versatile" ? [preferred] : []),
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+  ];
+  for (const model of candidates) {
+    try {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.35,
+          max_tokens: 450,
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are a senior luxury interior architect and prompt engineer. Refine the user's interior/exterior redesign prompt into one concise, vivid English prompt for image-to-image editing. CRITICAL: Preserve the exact room geometry, walls, windows, doors, camera angle, and proportions. Output ONLY the refined prompt, no quotes or commentary.",
+            },
+            { role: "user", content: rawPrompt },
+          ],
+        }),
+      });
 
-    if (!res.ok) return { prompt: rawPrompt, usedGroq: false };
-    const data = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const refined = data.choices?.[0]?.message?.content?.trim();
-    return refined ? { prompt: refined, usedGroq: true } : { prompt: rawPrompt, usedGroq: false };
-  } catch {
-    return { prompt: rawPrompt, usedGroq: false };
+      if (!res.ok) continue;
+      const data = (await res.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const refined = data.choices?.[0]?.message?.content?.trim();
+      if (refined) return { prompt: refined, usedGroq: true };
+    } catch {
+      continue;
+    }
   }
+  return { prompt: rawPrompt, usedGroq: false };
 }
 
 export async function generateDesignProposal(

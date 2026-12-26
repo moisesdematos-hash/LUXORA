@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     const img = await resolveImage(body.image);
 
     if (apiKey && img) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(
         apiKey
       )}`;
 

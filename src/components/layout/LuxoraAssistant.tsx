@@ -211,7 +211,15 @@ export function LuxoraAssistant() {
                       : "border border-[#D8CBB8]/80 bg-white text-[#171717]"
                   )}
                 >
-                  {msg.content}
+                  {msg.content.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
+                    part.startsWith("**") && part.endsWith("**") ? (
+                      <strong key={idx} className="font-semibold">
+                        {part.slice(2, -2)}
+                      </strong>
+                    ) : (
+                      <span key={idx}>{part}</span>
+                    )
+                  )}
                 </div>
                 {msg.provider && msg.role === "assistant" && (
                   <span className="mt-1 px-1 text-[9px] uppercase tracking-[0.14em] text-[#858585]">

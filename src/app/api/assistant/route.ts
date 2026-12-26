@@ -50,62 +50,92 @@ function buildLocalFallback(question: string): string {
 async function callGroq(messages: ChatMessage[]): Promise<string | null> {
   const key = process.env.GROQ_API_KEY?.trim();
   if (!key) return null;
-  const model = process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile";
+  const preferred = process.env.GROQ_MODEL?.trim();
+  const candidates = [
+    ...(preferred && preferred !== "llama-3.3-70b-versatile" ? [preferred] : []),
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-20b",
+  ];
 
-  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.45,
-      max_tokens: 700,
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        ...messages.slice(-10),
-      ],
-    }),
-  });
+  for (const model of candidates) {
+    try {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.45,
+          max_tokens: 700,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            ...messages.slice(-10),
+          ],
+        }),
+      });
 
-  if (!res.ok) return null;
-  const data = (await res.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  return data.choices?.[0]?.message?.content?.trim() || null;
+      if (!res.ok) continue;
+      const data = (await res.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const text = data.choices?.[0]?.message?.content?.trim();
+      if (text) return text;
+    } catch {
+      continue;
+    }
+  }
+  return null;
 }
 
 async function callGemini(messages: ChatMessage[]): Promise<string | null> {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) return null;
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-    key
-  )}`;
-
   const historyText = messages
     .slice(-10)
     .map((m) => `${m.role === "user" ? "Utilizador" : "Assistente"}: ${m.content}`)
     .join("\n\n");
 
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [
-        {
-          parts: [{ text: `${SYSTEM_PROMPT}\n\n---\n${historyText}\n\nAssistente:` }],
-        },
-      ],
-    }),
-  });
+  const candidates = [
+    "gemini-flash-latest",
+    "gemini-3.5-flash",
+    "gemini-3.1-flash-lite",
+  ];
 
-  if (!res.ok) return null;
-  const data = (await res.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+  for (const model of candidates) {
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(key)}`;
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: `${SYSTEM_PROMPT}\n\n---\n${historyText}\n\nAssistente:` },
+              ],
+            },
+          ],
+        }),
+      });
+
+      if (!res.ok) continue;
+      const data = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (text) return text;
+    } catch {
+      continue;
+    }
+  }
+  return null;
 }
 
 export async function POST(request: Request) {
