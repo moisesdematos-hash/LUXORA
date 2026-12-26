@@ -26,7 +26,7 @@ const PLANS = [
     items: [
       "AI Room Scanner + Furniture Studio (11 categorias)",
       "Brand Identity Engine (unificação de espaços)",
-      "Planta 3D & Passeio Virtual (Tour 4D)",
+      "Comparador de 2 conceitos lado a lado",
       "Dossiê multi-divisão para clientes e investidores",
       "Cascata resiliente (Gemini → OpenAI → OpenRouter)",
     ],
@@ -52,7 +52,7 @@ const FAQS = [
   },
   {
     q: "Funciona também para casas, apartamentos, restaurantes e escritórios?",
-    a: "Sim. Embora tenha nascido com rigor de hotelaria 5 estrelas, o Furniture Studio (11 categorias) e o módulo Planta 3D servem igualmente residências, villas privadas, restaurantes, lounges, escritórios e projetos imobiliários.",
+    a: "Sim. Embora tenha nascido com rigor de hotelaria 5 estrelas, o Furniture Studio (17 categorias) cobre igualmente residências, villas privadas, cozinhas, salas de jantar, quartos infantis, jardins, quintais, piscinas e escritórios.",
   },
   {
     q: "Posso usar para um empreendimento inteiro com vários espaços?",

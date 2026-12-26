@@ -49,8 +49,8 @@ const FEATURES = [
   },
   {
     icon: Box,
-    title: "Planta 3D & Tour 4D",
-    desc: "Reconstrução 3D com texturas de madeira e mármore, iluminação Dia/Entardecer/Noite e passeio virtual.",
+    title: "Interiores & Exteriores",
+    desc: "Cobertura completa: quartos, salas, cozinhas, quartos infantis, varandas, jardins, quintais e piscinas.",
   },
   {
     icon: FileText,

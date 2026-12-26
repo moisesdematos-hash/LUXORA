@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
+  Home,
   Sparkles,
   FolderKanban,
   Building2,
-  Box,
   Palette,
   Images,
   Presentation,
@@ -29,7 +29,6 @@ const ICONS: Record<NavItem["icon"], React.ComponentType<{ className?: string }>
   "new-project": Sparkles,
   projects: FolderKanban,
   hotels: Building2,
-  "floorplan-3d": Box,
   styles: Palette,
   gallery: Images,
   presentations: Presentation,
@@ -146,6 +145,15 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-4 py-6" aria-label="Navegação principal">
+          <Link
+            href="/landing"
+            onClick={onClose}
+            className="mb-5 flex w-full items-center justify-center gap-2 rounded-sm border border-[#C5A46D]/60 bg-[#C5A46D]/10 px-3 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#C5A46D] transition-colors hover:bg-[#C5A46D] hover:text-[#171717]"
+          >
+            <Home className="h-3.5 w-3.5 shrink-0" />
+            Homepage
+          </Link>
+
           <p className="mb-3 px-3 text-[10px] font-medium uppercase tracking-[0.2em] text-[#858585]">
             Estúdio
           </p>

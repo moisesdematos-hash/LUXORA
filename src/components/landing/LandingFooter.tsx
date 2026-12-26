@@ -65,7 +65,6 @@ export function LandingFooter() {
               Ferramentas
             </p>
             <ul className="mt-3 space-y-2 text-xs text-[#D8CBB8]/80">
-              <li><Link href="/planta-3d" className="hover:text-[#C5A46D]">Planta 3D &amp; Tour 4D</Link></li>
               <li><Link href="/estilos" className="hover:text-[#C5A46D]">Estilos de Design</Link></li>
               <li><Link href="/galeria" className="hover:text-[#C5A46D]">Galeria de Inspiração</Link></li>
               <li><Link href="/apresentacoes" className="hover:text-[#C5A46D]">Apresentações PDF</Link></li>

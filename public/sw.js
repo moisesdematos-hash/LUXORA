@@ -1,10 +1,9 @@
-const CACHE_NAME = "luxora-pwa-v3";
+const CACHE_NAME = "luxora-pwa-v4";
 const STATIC_ASSETS = [
   "/",
   "/novo-projeto",
   "/projetos",
   "/hoteis",
-  "/planta-3d",
   "/estilos",
   "/galeria",
   "/apresentacoes",

@@ -43,10 +43,10 @@ export function LandingHero() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/planta-3d"
+                href="/estilos"
                 className="inline-flex items-center gap-2 rounded-sm border border-white/25 bg-white/[0.03] px-6 py-4 text-xs font-medium uppercase tracking-[0.16em] text-[#F6F3ED] transition-colors hover:border-[#C5A46D] hover:text-[#C5A46D]"
               >
-                Explorar Planta 3D
+                Explorar Conceitos
                 <ChevronRight className="h-4 w-4" />
               </Link>
             </div>
