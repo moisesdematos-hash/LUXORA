@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Upload, Trash2, RefreshCw, ImageIcon, CheckCircle2, Info, ScanSearch, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +14,7 @@ interface StepUploadProps {
   imageDataUrl: string | null;
   imageName: string | null;
   onImageChange: (dataUrl: string | null, fileName: string | null) => void;
+  onRoomDetected?: (roomType: string) => void;
   error?: string;
 }
 
@@ -21,6 +22,7 @@ export function StepUpload({
   imageDataUrl,
   imageName,
   onImageChange,
+  onRoomDetected,
   error,
 }: StepUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -35,23 +37,49 @@ export function StepUpload({
     mode: "live" | "demo";
   } | null>(null);
 
-  const handleRoomScan = async () => {
-    if (!imageDataUrl || scanning) return;
-    setScanning(true);
-    try {
-      const res = await fetch("/api/scan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: imageDataUrl }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setScanResult(data);
+  const lastScannedRef = useRef<string | null>(null);
+
+  const handleRoomScan = useCallback(
+    async (targetImage?: string) => {
+      const img = targetImage ?? imageDataUrl;
+      if (!img) return;
+      setScanning(true);
+      try {
+        const res = await fetch("/api/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: img }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            roomType: string;
+            detectedElements: string[];
+            lightingAssessment: string;
+            summary: string;
+            mode: "live" | "demo";
+          };
+          setScanResult(data);
+          if (data.roomType && onRoomDetected) {
+            onRoomDetected(data.roomType);
+          }
+        }
+      } finally {
+        setScanning(false);
       }
-    } finally {
-      setScanning(false);
+    },
+    [imageDataUrl, onRoomDetected]
+  );
+
+  // Automatically detect room type & elements whenever a new photo is loaded
+  useEffect(() => {
+    if (!imageDataUrl) {
+      lastScannedRef.current = null;
+      return;
     }
-  };
+    if (lastScannedRef.current === imageDataUrl) return;
+    lastScannedRef.current = imageDataUrl;
+    void handleRoomScan(imageDataUrl);
+  }, [imageDataUrl, handleRoomScan]);
 
   const processFile = (file: File) => {
     setUploadError(null);
@@ -141,7 +169,7 @@ export function StepUpload({
                     type="button"
                     variant="champagne"
                     size="sm"
-                    onClick={handleRoomScan}
+                    onClick={() => void handleRoomScan()}
                     disabled={scanning}
                   >
                     {scanning ? (

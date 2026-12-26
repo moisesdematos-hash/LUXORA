@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ConceptId, CustomizationConfig, Project } from "@/lib/types";
 import { DESIGN_CONCEPTS, getConceptById } from "@/data/concepts";
-import { CUSTOMIZATION_OPTIONS, SIMULATION_STEPS } from "@/data/customization";
+import { CUSTOMIZATION_OPTIONS, ROOM_TYPES, SIMULATION_STEPS } from "@/data/customization";
 import { DEFAULT_PROFILE } from "@/data/demo-projects";
 import { addProject, createProjectId } from "@/lib/storage";
 import { uploadImageIfDataUrl } from "@/lib/supabase-storage";
@@ -251,6 +251,23 @@ export function NewProjectWizard() {
               setImageDataUrl(url);
               setImageName(name);
               if (url) setUploadError(undefined);
+            }}
+            onRoomDetected={(detected) => {
+              const lower = detected.toLowerCase();
+              const matched = ROOM_TYPES.find((rt) => {
+                const rtLower = rt.toLowerCase();
+                return (
+                  rtLower === lower ||
+                  rtLower.includes(lower) ||
+                  lower.includes(rtLower.split(" ")[0])
+                );
+              });
+              if (matched) {
+                setConfig((prev) => ({ ...prev, roomType: matched }));
+                toast(`Espaço detetado automaticamente: ${matched}.`);
+              } else {
+                toast(`Espaço analisado: ${detected}.`, "info");
+              }
             }}
             error={uploadError}
           />

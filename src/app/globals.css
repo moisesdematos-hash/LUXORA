@@ -18,6 +18,8 @@
   --beige: #d8cbb8;
   --white: #ffffff;
   --muted: #858585;
+  --font-cormorant: "Cormorant Garamond", Georgia, serif;
+  --font-inter: "Inter", system-ui, -apple-system, sans-serif;
 }
 
 html,

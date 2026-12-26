@@ -1,24 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
 import { PwaRegister } from "@/components/layout/PwaRegister";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 export const viewport: Viewport = {
   themeColor: "#171717",
@@ -29,7 +14,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "LUXORA HOSPITALITY AI — Estúdio de Design de Interiores",
   description:
-    "Protótipo visual de um estúdio inteligente de design de interiores para hotéis de 5 estrelas.",
+    "Protótipo visual de um estúdio inteligente de design de interiores para hotéis, residências e espaços de luxo.",
   applicationName: "LUXORA AI",
   appleWebApp: {
     capable: true,
@@ -51,7 +36,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt" className={`${cormorant.variable} ${inter.variable}`}>
+    <html lang="pt">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="bg-[#F6F3ED] text-[#171717] antialiased">
         <ThemeProvider>
           <PwaRegister />
