@@ -14,8 +14,8 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 border-b border-[#D8CBB8]/70 pb-7 sm:flex-row sm:items-end sm:justify-between">
-      <div className="max-w-2xl">
+    <div className="flex flex-col gap-5 border-b border-[#D8CBB8]/70 pb-7 xl:flex-row xl:items-end xl:justify-between">
+      <div className="min-w-0 max-w-2xl flex-1">
         {eyebrow && (
           <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.22em] text-[#C5A46D]">
             {eyebrow}
@@ -30,7 +30,11 @@ export function PageHeader({
           </p>
         )}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2.5">
+          {actions}
+        </div>
+      )}
     </div>
   );
 }
