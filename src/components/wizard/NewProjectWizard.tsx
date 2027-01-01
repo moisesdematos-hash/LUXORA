@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ConceptId, CustomizationConfig, Project } from "@/lib/types";
 import { DESIGN_CONCEPTS, getConceptById } from "@/data/concepts";
+import { getBestSpaceImage } from "@/data/space-images";
 import { CUSTOMIZATION_OPTIONS, ROOM_TYPES, SIMULATION_STEPS } from "@/data/customization";
 import { DEFAULT_PROFILE } from "@/data/demo-projects";
 import { addProject, createProjectId } from "@/lib/storage";
@@ -125,7 +126,7 @@ export function NewProjectWizard() {
       setSimulationStep(stepIndex);
     }, 650);
 
-    let proposedImage = concept.image;
+    let proposedImage = getBestSpaceImage(config.roomType, concept.id);
     let isDemo = true;
     let providerLabel = "DEMO";
     let failReason: string | undefined;

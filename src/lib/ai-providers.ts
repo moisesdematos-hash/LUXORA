@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { getConceptById } from "@/data/concepts";
+import { getBestSpaceImage } from "@/data/space-images";
 import type { ConceptId, CustomizationConfig } from "./types";
 
 export type ProviderName = "gemini" | "openai" | "openrouter" | "demo";
@@ -409,13 +410,13 @@ export async function generateDesignProposal(
     }
   }
 
-  // Safe local demo fallback
+  // Safe local demo fallback — matches the exact space type (kitchen, dining, pool, garden, kids, bath, bedroom)
   return {
-    imageUrl: concept.image,
+    imageUrl: getBestSpaceImage(input.roomType, input.conceptId),
     providerUsed: "demo",
     mode: "demo",
     notice:
-      "Modo demonstrativo ativo (nenhuma chave de IA configurada em .env.local). Foi aplicada a imagem de referência do conceito.",
+      "Modo demonstrativo ativo (sem IA). Foi aplicada uma fotografia de estúdio correspondente ao tipo de espaço selecionado.",
     promptUsed,
     attempts,
   };

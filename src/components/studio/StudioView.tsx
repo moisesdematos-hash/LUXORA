@@ -17,6 +17,7 @@ import {
   Undo2,
   Redo2,
   Download,
+  PlayCircle,
 } from "lucide-react";
 import type { Project } from "@/lib/types";
 import { DESIGN_CONCEPTS, getConceptById } from "@/data/concepts";
@@ -32,6 +33,9 @@ import {
   type FocusRegion,
 } from "./ElementStudioPanel";
 import { RefinementPanel } from "./RefinementPanel";
+import { BudgetEstimator } from "./BudgetEstimator";
+import { MaintenanceChecklist } from "./MaintenanceChecklist";
+import { PitchModeModal } from "./PitchModeModal";
 import { ExportModal } from "./ExportModal";
 
 type LightingMood = "day" | "golden" | "evening" | "crystal";
@@ -76,6 +80,7 @@ export function StudioView({ projectId }: StudioViewProps) {
   const [mood, setMood] = useState<LightingMood>("day");
   const [expandedOpen, setExpandedOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [pitchOpen, setPitchOpen] = useState(false);
   const [isApplyingAi, setIsApplyingAi] = useState(false);
 
   // Undo / Redo image stack
@@ -318,6 +323,10 @@ export function StudioView({ projectId }: StudioViewProps) {
             <Button type="button" variant="secondary" size="sm" onClick={handleNewVariation}>
               <Shuffle className="h-3.5 w-3.5" />
               Alternativa
+            </Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => setPitchOpen(true)}>
+              <PlayCircle className="h-3.5 w-3.5 text-[#C5A46D]" />
+              Pitch Mode
             </Button>
             <Button type="button" variant="secondary" size="sm" onClick={handleDownload}>
               <Download className="h-3.5 w-3.5" />
@@ -654,6 +663,12 @@ export function StudioView({ projectId }: StudioViewProps) {
         </Card>
       </div>
 
+      {/* Deterministic No-AI Budget Estimator + Maintenance & Safety Plan */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <BudgetEstimator roomType={project.roomType} />
+        <MaintenanceChecklist roomType={project.roomType} />
+      </div>
+
       {/* Fullscreen lightbox */}
       {expandedOpen && (
         <div
@@ -688,6 +703,13 @@ export function StudioView({ projectId }: StudioViewProps) {
       <ExportModal
         open={exportOpen}
         onClose={() => setExportOpen(false)}
+        project={project}
+        concept={concept}
+      />
+
+      <PitchModeModal
+        open={pitchOpen}
+        onClose={() => setPitchOpen(false)}
         project={project}
         concept={concept}
       />
