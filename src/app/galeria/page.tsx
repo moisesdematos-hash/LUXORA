@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import { DESIGN_CONCEPTS } from "@/data/concepts";
+import { SPACE_GALLERY_ENTRIES } from "@/data/space-images";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
@@ -14,16 +15,27 @@ const GALLERY_ITEMS = [
       id: `${c.id}-${idx + 1}`,
       title: idx === 0 ? c.name : `${c.name} · Ambiente ${idx + 1}`,
       category: c.id,
+      group: "conceitos",
       subtitle:
         idx === 0 ? c.subtitle : `Variação de atmosfera e iluminação · ${c.subtitle}`,
       image: img,
       idealFor: c.idealFor,
     }))
   ),
+  ...SPACE_GALLERY_ENTRIES.map((s) => ({
+    id: s.id,
+    title: s.title,
+    category: s.group,
+    group: s.group,
+    subtitle: s.subtitle,
+    image: s.image,
+    idealFor: s.idealFor,
+  })),
   {
     id: "ref-before",
     title: "Referência Base · Quarto Standard",
     category: "referencia",
+    group: "referencia",
     subtitle: "Ponto de partida típico para renovação arquitetónica",
     image: "/images/room-before.jpg",
     idealFor: "Comparação Antes & Depois",
@@ -39,19 +51,23 @@ export default function GaleriaPage() {
   const visible =
     filter === "todos"
       ? GALLERY_ITEMS
-      : GALLERY_ITEMS.filter((item) => item.category === filter);
+      : GALLERY_ITEMS.filter(
+          (item) => item.category === filter || item.group === filter
+        );
 
   return (
-    <div className="space-y-8">
+    <div className="animate-luxora-in space-y-8">
       <PageHeader
-        eyebrow="Referências Visuais"
+        eyebrow={`Referências Visuais · ${GALLERY_ITEMS.length} Fotografias`}
         title="Galeria de Inspiração"
-        description="Seleção curada de atmosferas hoteleiras de cinco estrelas para orientar a escolha estética de novos projetos."
+        description="Biblioteca completa de interiores e exteriores de luxo: quartos, salas, cozinhas, quartos infantis, corredores, entradas, varandas, quintais, jardins e piscinas."
       />
 
       <div className="flex flex-wrap gap-2">
         {[
-          { id: "todos", label: "Todas" },
+          { id: "todos", label: `Todas (${GALLERY_ITEMS.length})` },
+          { id: "interiores", label: "Interiores (8)" },
+          { id: "exteriores", label: "Exteriores & Piscinas (4)" },
           ...DESIGN_CONCEPTS.map((c) => ({ id: c.id, label: c.name })),
           { id: "referencia", label: "Base Standard" },
         ].map((item) => (
@@ -71,7 +87,7 @@ export default function GaleriaPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {visible.map((item) => (
           <Card key={item.id} className="group overflow-hidden">
             <button
@@ -79,7 +95,7 @@ export default function GaleriaPage() {
               onClick={() => setPreview(item)}
               className="block w-full text-left cursor-pointer"
             >
-              <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#D8CBB8]/30">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#D8CBB8]/30">
                 <img
                   src={item.image}
                   alt={item.title}
@@ -90,7 +106,7 @@ export default function GaleriaPage() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C5A46D]">
                   {item.idealFor}
                 </p>
-                <h2 className="mt-1 font-serif text-2xl font-medium text-[#171717]">
+                <h2 className="mt-1 font-serif text-xl font-medium text-[#171717]">
                   {item.title}
                 </h2>
                 <p className="mt-1 text-xs text-[#858585]">{item.subtitle}</p>
@@ -131,15 +147,17 @@ export default function GaleriaPage() {
                 <h3 className="font-serif text-2xl font-medium">{preview.title}</h3>
                 <p className="text-xs text-[#D8CBB8]/80">{preview.subtitle}</p>
               </div>
-              {preview.category !== "referencia" && (
-                <Link
-                  href={`/novo-projeto?conceito=${preview.category}`}
-                  className="inline-flex items-center gap-2 rounded-sm bg-[#C5A46D] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#171717] hover:bg-[#B8955C]"
-                >
-                  Criar projeto com este estilo
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              )}
+              <Link
+                href={
+                  preview.group === "conceitos"
+                    ? `/novo-projeto?conceito=${preview.category}`
+                    : "/novo-projeto"
+                }
+                className="inline-flex items-center gap-2 rounded-sm bg-[#C5A46D] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#171717] hover:bg-[#B8955C]"
+              >
+                Criar projeto inspirado
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
         </div>
